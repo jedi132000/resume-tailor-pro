@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
-Simplified Streamlit App with Direct Resume Tailoring
-Uses OpenAI API directly instead of CrewAI for reliable results
+Enhanced Resume Tailor Pro with URL Conversion and Job Board Authentication
+Uses OpenAI API directly for reliable resume tailoring with job board integration
 """
 
 import streamlit as st
@@ -10,6 +10,17 @@ from direct_tailoring import tailor_resume_with_openai, extract_job_keywords
 import requests
 from urllib.parse import urlparse
 from dotenv import load_dotenv
+import PyPDF2
+import docx
+import io
+import re
+
+# Check if job_auth module is available
+try:
+    from job_auth import get_job_auth, clear_auth_session
+    JOB_AUTH_AVAILABLE = True
+except ImportError:
+    JOB_AUTH_AVAILABLE = False
 
 # Load environment variables from .env file
 load_dotenv()
@@ -30,203 +41,532 @@ def validate_url(url):
     except:
         return False
 
-def fetch_job_description_from_url(url):
-    """Try to fetch job description from URL"""
+def convert_linkedin_url(url):
+    """Convert various LinkedIn URL formats to direct job view format"""
+    # Extract job ID from various LinkedIn URL formats
+    job_id_patterns = [
+        r'currentJobId=(\d+)',  # Collections and search URLs
+        r'/jobs/view/(\d+)',    # Direct job view URLs
+        r'jobId=(\d+)',         # Alternative parameter name
+    ]
+    
+    job_id = None
+    for pattern in job_id_patterns:
+        match = re.search(pattern, url)
+        if match:
+            job_id = match.group(1)
+            break
+    
+    if job_id and 'linkedin.com' in url:
+        return f"https://www.linkedin.com/jobs/view/{job_id}"
+    
+    return url  # Return original if not LinkedIn or no job ID found
+
+def extract_text_from_pdf(pdf_file):
+    """Extract text from uploaded PDF file"""
+    try:
+        pdf_reader = PyPDF2.PdfReader(pdf_file)
+        text = ""
+        for page in pdf_reader.pages:
+            text += page.extract_text() + "\n"
+        return text.strip()
+    except Exception as e:
+        st.error(f"Error reading PDF: {str(e)}")
+        return None
+
+def extract_text_from_docx(docx_file):
+    """Extract text from uploaded DOCX file"""
+    try:
+        doc = docx.Document(docx_file)
+        text = ""
+        for paragraph in doc.paragraphs:
+            text += paragraph.text + "\n"
+        return text.strip()
+    except Exception as e:
+        st.error(f"Error reading DOCX: {str(e)}")
+        return None
+
+def fetch_job_description_basic(url):
+    """Basic job description fetching without authentication"""
     try:
         headers = {
-            'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'
+            'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36'
         }
+        
         response = requests.get(url, headers=headers, timeout=10)
-        if response.status_code == 200:
-            return response.text[:5000]  # Limit to first 5000 chars
-        else:
-            return None
-    except:
+        response.raise_for_status()
+        
+        # Simple text extraction (you might want to use BeautifulSoup for better parsing)
+        content = response.text
+        
+        # Basic cleanup - remove HTML tags and extract meaningful content
+        from bs4 import BeautifulSoup
+        soup = BeautifulSoup(content, 'html.parser')
+        
+        # Remove script and style elements
+        for script in soup(["script", "style"]):
+            script.decompose()
+        
+        text = soup.get_text()
+        lines = (line.strip() for line in text.splitlines())
+        chunks = (phrase.strip() for line in lines for phrase in line.split("  "))
+        text = ' '.join(chunk for chunk in chunks if chunk)
+        
+        return text
+        
+    except requests.exceptions.RequestException as e:
+        st.error(f"Error fetching job description: {str(e)}")
+        return None
+    except Exception as e:
+        st.error(f"Error processing job description: {str(e)}")
         return None
 
 def main():
     st.title("🎯 Resume Tailor Pro")
-    st.markdown("**Aggressive AI-powered resume tailoring that actually works**")
+    st.markdown("### Transform your resume to match any job posting!")
     
-    # Check for OpenAI API key
-    if not os.getenv("OPENAI_API_KEY"):
-        st.error("❌ OpenAI API key not found. Please set OPENAI_API_KEY environment variable.")
-        return
+    # Check for session state job description
+    if 'fetched_job_description' in st.session_state and st.session_state.fetched_job_description:
+        st.success("✅ Job description loaded from previous fetch!")
+        with st.expander("📄 View Loaded Job Description"):
+            st.text_area("Job Description", st.session_state.fetched_job_description, height=150, disabled=True)
     
-    st.markdown("---")
-    
-    # Two columns for input
-    col1, col2 = st.columns(2)
+    # Two columns layout
+    col1, col2 = st.columns([1, 1])
     
     with col1:
-        st.markdown("### 📄 Your Resume")
-        uploaded_file = st.file_uploader(
-            "Upload your resume",
-            type=['txt', 'md'],
-            help="Currently supports text and markdown files"
-        )
-        
-        resume_text = ""
-        if uploaded_file:
-            resume_text = str(uploaded_file.read(), "utf-8")
-            st.success(f"✅ Resume loaded ({len(resume_text)} characters)")
-            
-            with st.expander("👀 Preview Resume"):
-                st.text_area("Your Resume", resume_text, height=200, disabled=True)
-    
-    with col2:
-        st.markdown("### 💼 Job Details")
+        st.header("📋 Job Information")
         
         # Option 1: URL
         job_url = st.text_input(
             "Job Posting URL (optional)",
-            placeholder="https://company.com/careers/job-posting"
+            placeholder="https://www.linkedin.com/jobs/view/12345 or collections URL"
         )
         
-        # Option 2: Direct paste
-        job_description = st.text_area(
-            "OR paste job description directly",
-            height=200,
-            placeholder="Paste the complete job posting here..."
-        )
+        # Show URL conversion if LinkedIn URL is detected
+        if job_url and "linkedin.com" in job_url.lower():
+            converted_url = convert_linkedin_url(job_url)
+            if converted_url != job_url:
+                st.info(f"🔗 **URL Converted for better compatibility:**")
+                st.code(f"Original: {job_url}")
+                st.code(f"Converted: {converted_url}")
+                job_url = converted_url  # Use converted URL
+                st.success("✅ Using optimized LinkedIn job URL format")
         
-        # Auto-fetch from URL if provided
-        if job_url and validate_url(job_url) and not job_description:
-            if st.button("🔍 Fetch Job Description"):
-                with st.spinner("Fetching job description..."):
-                    fetched_content = fetch_job_description_from_url(job_url)
-                    if fetched_content:
-                        job_description = fetched_content
-                        st.success("✅ Job description fetched!")
+        # Authentication and fetch status
+        if JOB_AUTH_AVAILABLE:
+            linkedin_status = "✅ Logged In" if st.session_state.get('linkedin_logged_in') else "❌ Not Logged In"
+            indeed_status = "✅ Logged In" if st.session_state.get('indeed_logged_in') else "❌ Not Logged In"
+            glassdoor_status = "✅ Logged In" if st.session_state.get('glassdoor_logged_in') else "❌ Not Logged In"
+            
+            with st.expander("🔐 Authentication Status"):
+                st.write(f"LinkedIn: {linkedin_status}")
+                st.write(f"Indeed: {indeed_status}")
+                st.write(f"Glassdoor: {glassdoor_status}")
+            
+            with st.expander("💡 LinkedIn URL Tips"):
+                st.markdown("""
+                **Supported LinkedIn URL formats:**
+                - Direct job: `https://www.linkedin.com/jobs/view/12345`
+                - Collections: `https://www.linkedin.com/jobs/collections/recommended/?currentJobId=12345`
+                - Search results: `https://www.linkedin.com/jobs/search/?currentJobId=12345`
+                
+                **The app automatically converts these to the optimal format!**
+                """)
+        
+        # Fetch job description button
+        job_description = ""
+        if 'fetched_job_description' in st.session_state:
+            job_description = st.session_state.fetched_job_description
+        
+        if job_url and validate_url(job_url):
+            if JOB_AUTH_AVAILABLE:
+                # Determine which job board this is
+                job_board = None
+                if "linkedin.com" in job_url.lower():
+                    job_board = "linkedin"
+                elif "indeed.com" in job_url.lower():
+                    job_board = "indeed"
+                elif "glassdoor.com" in job_url.lower():
+                    job_board = "glassdoor"
+                
+                if job_board:
+                    login_status_key = f"{job_board}_logged_in"
+                    
+                    # Show fetch options based on login status
+                    if st.session_state.get(login_status_key, False):
+                        st.success(f"✅ Ready to fetch from {job_board.title()}")
+                        
+                        if st.button(f"🔐 Fetch with {job_board.title()} Login", type="primary"):
+                            st.write("🔍 **Debugging authenticated fetch process:**")
+                            st.write(f"- 🎯 Target URL: {job_url}")
+                            st.write(f"- 🔐 Authentication: {job_board.title()}")
+                            st.write(f"- ✅ Login status: Confirmed")
+                            st.write("- 🚀 Proceeding with authenticated fetch...")
+                            
+                            with st.spinner(f"Fetching job with {job_board} authentication..."):
+                                try:
+                                    job_auth = get_job_auth()
+                                    st.write("- 📱 Job auth instance created")
+                                    
+                                    # Use converted URL for fetching
+                                    fetch_url = convert_linkedin_url(job_url) if "linkedin.com" in job_url else job_url
+                                    st.write(f"- 🔗 Fetching URL: {fetch_url}")
+                                    
+                                    authenticated_content = job_auth.fetch_job_with_auth(fetch_url, job_board)
+                                    st.write(f"- 📥 Fetch completed, content type: {type(authenticated_content)}")
+                                    
+                                    if authenticated_content:
+                                        content_length = len(authenticated_content)
+                                        st.write(f"- 📊 Content length: {content_length} characters")
+                                        
+                                        # More generous content validation
+                                        if content_length > 50:
+                                            job_description = authenticated_content
+                                            
+                                            # Success feedback based on content quality
+                                            if content_length > 500:
+                                                st.success("🎉 Excellent! Full job description fetched with authentication!")
+                                            elif content_length > 200:
+                                                st.success("✅ Good! Job content fetched with authentication!")
+                                            else:
+                                                st.success("✅ Job description fetched (partial content)")
+                                            
+                                            st.info(f"📊 Final content length: {content_length} characters")
+                                            
+                                            # Show preview
+                                            with st.expander("👀 Preview Authenticated Content"):
+                                                st.text_area("Authenticated Content", authenticated_content[:500] + "..." if len(authenticated_content) > 500 else authenticated_content, height=150, disabled=True)
+                                            
+                                            # Save to session state and rerun
+                                            st.session_state.fetched_job_description = authenticated_content
+                                            st.write("- ✅ Content saved to session state")
+                                            
+                                            # Show next steps
+                                            st.info("🚀 **Next Step**: Upload your resume and click 'TAILOR RESUME NOW'")
+                                            st.balloons()
+                                            st.rerun()
+                                        else:
+                                            st.warning(f"⚠️ Content fetched but very brief ({content_length} chars)")
+                                            st.text_area("Brief Content", authenticated_content, height=100, disabled=True)
+                                            st.info("Try refreshing the page or check if the job posting is still active")
+                                    else:
+                                        st.error("❌ No content returned from fetch")
+                                        st.write("- 📝 Possible causes:")
+                                        st.write("  • Job posting may have expired")
+                                        st.write("  • Authentication session may have expired")
+                                        st.write("  • LinkedIn may have changed their page structure")
+                                        st.info("💡 Try logging out and back in, or paste the job description manually")
+                                        
+                                except Exception as e:
+                                    st.error(f"❌ Exception during fetch: {str(e)}")
+                                    st.write(f"- 🔧 Error type: {type(e).__name__}")
+                                    
+                                    # Provide helpful troubleshooting
+                                    if "timeout" in str(e).lower():
+                                        st.info("💡 **Timeout Issue**: Page took too long to load. Try again.")
+                                    elif "element" in str(e).lower():
+                                        st.info("💡 **Page Structure Issue**: LinkedIn may have updated their layout.")
+                                    else:
+                                        st.info("💡 **General Issue**: Try logging out/in or paste job description manually.")
+                                    
+                                    with st.expander("🔧 Technical Details"):
+                                        import traceback
+                                        st.code(traceback.format_exc())
                     else:
-                        st.warning("⚠️ Could not fetch job description. Please paste it manually.")
-    
-    # Generate button
-    st.markdown("---")
-    
-    if st.button("🚀 **TAILOR RESUME NOW**", type="primary", use_container_width=True):
-        if not resume_text:
-            st.error("❌ Please upload your resume first")
-        elif not job_description:
-            st.error("❌ Please provide job description (URL or paste directly)")
-        else:
-            with st.spinner("🔄 AI is aggressively tailoring your resume..."):
+                        if job_board == "linkedin":
+                            st.warning("⚠️ LinkedIn URLs require login access. Use authenticated fetch or login in sidebar.")
+                            if st.button("🔓 Try Basic Fetch (Limited)", key="basic_linkedin"):
+                                st.info("⚠️ LinkedIn blocks most basic requests. Consider logging in for better results.")
+                                basic_content = fetch_job_description_basic(job_url)
+                                if basic_content and len(basic_content) > 100:
+                                    job_description = basic_content
+                                    st.success("✅ Basic fetch successful!")
+                                    st.session_state.fetched_job_description = basic_content
+                                    st.rerun()
+                                else:
+                                    st.error("🔐 Please login to LinkedIn first (see sidebar)")
+                                    st.info("👆 Use the LinkedIn Login section in the sidebar to authenticate")
+                        
+                        elif job_board == "indeed":
+                            if st.button(f"🔓 Try Basic Fetch from {job_board.title()}", key=f"basic_{job_board}"):
+                                basic_content = fetch_job_description_basic(job_url)
+                                if basic_content and len(basic_content) > 100:
+                                    job_description = basic_content
+                                    st.success("✅ Basic fetch successful!")
+                                    st.session_state.fetched_job_description = basic_content
+                                    st.rerun()
+                                else:
+                                    st.error("🔐 Please login to Indeed first (see sidebar)")
+                                    st.info("👆 Use the Indeed Login section in the sidebar to authenticate")
+                        
+                        elif job_board == "glassdoor":
+                            if st.button(f"🔓 Try Basic Fetch from {job_board.title()}", key=f"basic_{job_board}"):
+                                basic_content = fetch_job_description_basic(job_url)
+                                if basic_content and len(basic_content) > 100:
+                                    job_description = basic_content
+                                    st.success("✅ Basic fetch successful!")
+                                    st.session_state.fetched_job_description = basic_content
+                                    st.rerun()
+                                else:
+                                    st.error("🔐 Please login to Glassdoor first (see sidebar)")
+                                    st.info("👆 Use the Glassdoor Login section in the sidebar to authenticate")
                 
-                # Show job analysis
-                st.markdown("### 🔍 **Job Analysis**")
-                job_analysis = extract_job_keywords(job_description)
-                
-                col_analysis1, col_analysis2 = st.columns(2)
-                with col_analysis1:
-                    st.markdown("**🔧 Technical Keywords Found:**")
-                    if job_analysis['tech_keywords']:
-                        for keyword in job_analysis['tech_keywords'][:10]:
-                            st.markdown(f"• {keyword}")
-                    else:
-                        st.info("No specific technical keywords detected")
-                
-                with col_analysis2:
-                    st.markdown("**⚡ Action Verbs to Use:**")
-                    if job_analysis['action_verbs']:
-                        for verb in job_analysis['action_verbs'][:8]:
-                            st.markdown(f"• {verb}")
-                    else:
-                        st.info("No specific action verbs detected")
-                
-                # Perform tailoring
-                tailored_resume = tailor_resume_with_openai(resume_text, job_description)
-                
-                if tailored_resume.startswith("Error"):
-                    st.error(f"❌ {tailored_resume}")
                 else:
-                    # Success display
-                    st.balloons()
-                    st.success("🎉 **RESUME SUCCESSFULLY TAILORED!** 🎉")
+                    # Generic job board
+                    if st.button("📥 Fetch Job Description"):
+                        job_description = fetch_job_description_basic(job_url)
+                        if job_description:
+                            st.success("✅ Job description fetched!")
+                            st.session_state.fetched_job_description = job_description
+                            st.rerun()
+            else:
+                # No job_auth available, use basic fetch
+                if st.button("📥 Fetch Job Description (Basic)"):
+                    job_description = fetch_job_description_basic(job_url)
+                    if job_description:
+                        st.success("✅ Job description fetched!")
+                        st.session_state.fetched_job_description = job_description
+                        st.rerun()
+        
+        elif job_url and not validate_url(job_url):
+            st.error("❌ Please enter a valid URL")
+        
+        # Option 2: Manual input
+        st.markdown("**OR**")
+        manual_job_description = st.text_area(
+            "Paste Job Description",
+            placeholder="Copy and paste the job posting here...",
+            height=200,
+            value=job_description
+        )
+        
+        if manual_job_description and not job_description:
+            job_description = manual_job_description
+    
+    with col2:
+        st.header("📄 Your Resume")
+        
+        # File upload with multiple format support
+        uploaded_file = st.file_uploader(
+            "Upload your resume",
+            type=['txt', 'pdf', 'docx', 'md'],
+            help="Supported formats: TXT, PDF, DOCX, Markdown"
+        )
+        
+        resume_text = ""
+        if uploaded_file is not None:
+            # Process different file types
+            if uploaded_file.type == "text/plain" or uploaded_file.name.endswith('.txt'):
+                resume_text = str(uploaded_file.read(), "utf-8")
+                st.success("✅ Text file loaded successfully!")
+                
+            elif uploaded_file.type == "application/pdf" or uploaded_file.name.endswith('.pdf'):
+                resume_text = extract_text_from_pdf(uploaded_file)
+                if resume_text:
+                    st.success("✅ PDF file processed successfully!")
+                else:
+                    st.error("❌ Failed to extract text from PDF")
                     
-                    # Highlight what was done
-                    st.markdown("""
-                    <div style="background-color: #e8f5e8; padding: 15px; border-radius: 10px; margin: 10px 0;">
-                    <h4 style="color: #2d5a2d; margin: 0;">✅ Transformation Complete!</h4>
-                    <p style="margin: 5px 0; color: #2d5a2d;">
-                    • Professional Summary rewritten with job-specific keywords<br>
-                    • Technical Skills updated to match job requirements<br>
-                    • Work Experience completely rewritten using job posting language<br>
-                    • Resume structure optimized for this specific role
-                    </p>
-                    </div>
-                    """, unsafe_allow_html=True)
+            elif uploaded_file.type == "application/vnd.openxmlformats-officedocument.wordprocessingml.document" or uploaded_file.name.endswith('.docx'):
+                resume_text = extract_text_from_docx(uploaded_file)
+                if resume_text:
+                    st.success("✅ DOCX file processed successfully!")
+                else:
+                    st.error("❌ Failed to extract text from DOCX")
                     
-                    # Results section
-                    st.markdown("### 🎯 **YOUR TAILORED RESUME**")
-                    
-                    # Download button
-                    st.download_button(
-                        "📥 **Download Tailored Resume**",
-                        data=tailored_resume,
-                        file_name="tailored_resume.md",
-                        mime="text/markdown",
-                        use_container_width=True
-                    )
-                    
-                    # Display the result
-                    st.markdown("#### ✨ **Complete Tailored Resume:**")
-                    st.markdown(tailored_resume)
-                    
-                    # Comparison
-                    st.markdown("### 📊 **Before vs After Comparison**")
-                    
-                    col_before, col_after = st.columns(2)
-                    
-                    with col_before:
-                        st.markdown("**📋 Original Resume**")
-                        st.text_area("Original", resume_text, height=400, disabled=True)
-                    
-                    with col_after:
-                        st.markdown("**🎯 Tailored Resume**")
-                        st.text_area("Tailored", tailored_resume, height=400, disabled=True)
-                    
-                    # Save for future reference
-                    with open("tailored_resume.md", "w") as f:
-                        f.write(tailored_resume)
-                    
-                    # Metrics
-                    original_words = len(resume_text.split())
-                    tailored_words = len(tailored_resume.split())
-                    
-                    st.markdown("### 📈 **Tailoring Metrics**")
-                    metric_col1, metric_col2, metric_col3 = st.columns(3)
-                    
-                    with metric_col1:
-                        st.metric("Word Count", tailored_words, delta=tailored_words - original_words)
-                    
-                    with metric_col2:
-                        keywords_used = len([k for k in job_analysis['tech_keywords'] if k.lower() in tailored_resume.lower()])
-                        st.metric("Keywords Integrated", keywords_used, delta=f"{len(job_analysis['tech_keywords'])} available")
-                    
-                    with metric_col3:
-                        st.metric("Transformation", "Complete", delta="✅ Success")
+            elif uploaded_file.name.endswith('.md'):
+                resume_text = str(uploaded_file.read(), "utf-8")
+                st.success("✅ Markdown file loaded successfully!")
+        
+        # Manual input option
+        if not resume_text:
+            st.markdown("**OR**")
+            resume_text = st.text_area(
+                "Paste your resume text",
+                placeholder="Copy and paste your current resume here...",
+                height=300
+            )
+    
+    # Tailoring section
+    st.markdown("---")
+    col3, col4 = st.columns([1, 1])
+    
+    with col3:
+        st.header("⚙️ Tailoring Options")
+        
+        # Tailoring method selection
+        method = st.selectbox(
+            "Choose tailoring method:",
+            ["Direct OpenAI (Recommended)", "CrewAI Multi-Agent"]
+        )
+        
+        # Aggressiveness level
+        aggressiveness = st.slider(
+            "Tailoring Intensity",
+            min_value=1,
+            max_value=10,
+            value=8,
+            help="Higher values = more aggressive tailoring"
+        )
+        
+        # Additional options
+        st.subheader("🎛️ Advanced Options")
+        include_keywords = st.checkbox("Emphasize job keywords", value=True)
+        optimize_ats = st.checkbox("Optimize for ATS systems", value=True)
+        preserve_format = st.checkbox("Preserve original formatting", value=True)
+        
+    with col4:
+        st.header("🚀 Generate Tailored Resume")
+        
+        if st.button("🎯 TAILOR RESUME NOW", type="primary", use_container_width=True):
+            if not job_description and not manual_job_description:
+                st.error("❌ Please provide a job description (URL or manual input)")
+            elif not resume_text:
+                st.error("❌ Please upload your resume or paste the text")
+            else:
+                # Use the appropriate job description
+                final_job_description = job_description or manual_job_description
+                
+                with st.spinner("🔧 Tailoring your resume..."):
+                    try:
+                        if method == "Direct OpenAI (Recommended)":
+                            tailored_resume = tailor_resume_with_openai(
+                                resume_text, 
+                                final_job_description,
+                                aggressiveness_level=aggressiveness,
+                                include_keywords=include_keywords,
+                                optimize_ats=optimize_ats
+                            )
+                        else:
+                            # CrewAI method (existing functionality)
+                            from crewai_tailoring import tailor_resume_crewai
+                            tailored_resume = tailor_resume_crewai(resume_text, final_job_description)
+                        
+                        if tailored_resume:
+                            st.success("✅ Resume tailored successfully!")
+                            
+                            # Show results
+                            st.subheader("📋 Tailored Resume")
+                            st.text_area(
+                                "Your Tailored Resume",
+                                tailored_resume,
+                                height=400
+                            )
+                            
+                            # Download button
+                            st.download_button(
+                                label="📥 Download Tailored Resume",
+                                data=tailored_resume,
+                                file_name=f"tailored_resume_{job_board if 'job_board' in locals() else 'generic'}.txt",
+                                mime="text/plain"
+                            )
+                            
+                            # Show keyword analysis
+                            keywords = extract_job_keywords(final_job_description)
+                            if keywords:
+                                with st.expander("🔍 Extracted Keywords"):
+                                    st.write(", ".join(keywords))
+                        else:
+                            st.error("❌ Failed to tailor resume. Please try again.")
+                            
+                    except Exception as e:
+                        st.error(f"❌ Error during tailoring: {str(e)}")
+                        st.info("💡 Try adjusting the intensity level or check your OpenAI API key")
 
     # Sidebar
     st.sidebar.title("🎯 Resume Tailor Pro")
     st.sidebar.markdown("""
-    ### 🚀 **How it works:**
+    **Transform your resume to match any job!**
     
-    1. **Upload** your current resume (txt/md format)
-    2. **Provide** job description (URL or paste)
-    3. **Generate** aggressively tailored resume
-    4. **Download** your customized resume
-    
-    ### ⚡ **Key Features:**
-    - Direct OpenAI API integration
-    - Aggressive keyword optimization
-    - Complete content rewriting
-    - Job-specific language adaptation
+    **Supported Platforms:**
+    - LinkedIn (with authentication)
+    - Indeed 
+    - Glassdoor
+    - Any public job board
     
     ### 💡 **Tips:**
-    - Use specific job postings for best results
-    - Review and adjust the output as needed
-    - Save different versions for different roles
+    - **LinkedIn URLs**: App auto-converts collection/search URLs to direct job URLs
+    - **Login first**: Authentication enables access to full job descriptions
+    - **URL formats**: Direct job links work best (e.g., `/jobs/view/12345`)
+    - **Review output**: Always check and adjust the tailored resume
+    - **Multiple versions**: Save different versions for different job types
     """)
+    
+    # Job Board Authentication Section
+    if JOB_AUTH_AVAILABLE:
+        st.sidebar.markdown("---")
+        st.sidebar.markdown("### 🔐 **Job Board Login**")
+        
+        linkedin_status = "✅ Logged In" if st.session_state.get('linkedin_logged_in') else "❌ Not Logged In"
+        indeed_status = "✅ Logged In" if st.session_state.get('indeed_logged_in') else "❌ Not Logged In"
+        glassdoor_status = "✅ Logged In" if st.session_state.get('glassdoor_logged_in') else "❌ Not Logged In"
+        
+        st.sidebar.markdown(f"""
+        **Current Status:**
+        - LinkedIn: {linkedin_status}
+        - Indeed: {indeed_status}
+        - Glassdoor: {glassdoor_status}
+        """)
+        
+        # LinkedIn Login
+        with st.sidebar.expander("🔗 LinkedIn Login"):
+            if st.button("🔐 Login to LinkedIn", key="linkedin_login"):
+                with st.spinner("Opening LinkedIn login..."):
+                    try:
+                        job_auth = get_job_auth()
+                        if job_auth.login_to_linkedin():
+                            st.session_state.linkedin_logged_in = True
+                            st.success("✅ LinkedIn login successful!")
+                            st.rerun()
+                        else:
+                            st.error("❌ LinkedIn login failed")
+                    except Exception as e:
+                        st.error(f"❌ Login error: {str(e)}")
+            
+            if st.session_state.get('linkedin_logged_in'):
+                if st.button("🚪 Logout LinkedIn", key="linkedin_logout"):
+                    st.session_state.linkedin_logged_in = False
+                    st.success("✅ Logged out of LinkedIn")
+                    st.rerun()
+        
+        # Indeed Login
+        with st.sidebar.expander("📋 Indeed Login"):
+            if st.button("🔐 Login to Indeed", key="indeed_login"):
+                with st.spinner("Opening Indeed login..."):
+                    try:
+                        job_auth = get_job_auth()
+                        if job_auth.login_to_indeed():
+                            st.session_state.indeed_logged_in = True
+                            st.success("✅ Indeed login successful!")
+                            st.rerun()
+                        else:
+                            st.error("❌ Indeed login failed")
+                    except Exception as e:
+                        st.error(f"❌ Login error: {str(e)}")
+        
+        # Glassdoor Login  
+        with st.sidebar.expander("💼 Glassdoor Login"):
+            if st.button("🔐 Login to Glassdoor", key="glassdoor_login"):
+                with st.spinner("Opening Glassdoor login..."):
+                    try:
+                        job_auth = get_job_auth()
+                        if job_auth.login_to_glassdoor():
+                            st.session_state.glassdoor_logged_in = True
+                            st.success("✅ Glassdoor login successful!")
+                            st.rerun()
+                        else:
+                            st.error("❌ Glassdoor login failed")
+                    except Exception as e:
+                        st.error(f"❌ Login error: {str(e)}")
+        
+        # Global logout
+        if st.sidebar.button("🚪 Logout from All"):
+            clear_auth_session()
+            st.session_state.clear()
+            st.success("✅ Logged out from all platforms!")
+    
+    st.sidebar.markdown("---")
     
     # Clear session button
     if st.sidebar.button("🧹 Clear Session"):
