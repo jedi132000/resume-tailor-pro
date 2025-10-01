@@ -1,0 +1,94 @@
+{
+  "session_id": "ad599e75-2c1d-432e-aae5-8702977662f0",
+  "user_name": "StatsUser",
+  "category": "Technical",
+  "num_questions": 3,
+  "start_time": "2025-10-01T00:31:50.531531",
+  "questions": [
+    {
+      "id": "tech_004",
+      "question": "Explain the differences between various database types and when you'd use each.",
+      "focus_areas": [
+        "databases",
+        "architecture decisions",
+        "data modeling"
+      ],
+      "ideal_structure": "Technical comparison",
+      "time_limit": 180,
+      "tags": [
+        "databases",
+        "SQL",
+        "NoSQL",
+        "architecture"
+      ]
+    },
+    {
+      "id": "tech_003",
+      "question": "How would you approach implementing CI/CD for a new project?",
+      "focus_areas": [
+        "DevOps",
+        "automation",
+        "best practices"
+      ],
+      "ideal_structure": "Technical explanation with examples",
+      "time_limit": 180,
+      "tags": [
+        "CI/CD",
+        "DevOps",
+        "automation"
+      ]
+    },
+    {
+      "id": "tech_002",
+      "question": "Describe a time when you had to debug and resolve a critical production issue.",
+      "focus_areas": [
+        "debugging",
+        "problem-solving",
+        "production support"
+      ],
+      "ideal_structure": "STAR",
+      "time_limit": 150,
+      "tags": [
+        "debugging",
+        "production",
+        "incident response"
+      ]
+    }
+  ],
+  "answers": [
+    {
+      "text": "First answer",
+      "timestamp": "2025-10-01T00:31:50.531746",
+      "session_id": "ad599e75-2c1d-432e-aae5-8702977662f0",
+      "question_index": 0,
+      "audio_file": null
+    },
+    null,
+    {
+      "text": "Third answer",
+      "timestamp": "2025-10-01T00:31:50.531874",
+      "session_id": "ad599e75-2c1d-432e-aae5-8702977662f0",
+      "question_index": 2,
+      "audio_file": null
+    }
+  ],
+  "feedback": [
+    {
+      "score": 4,
+      "raw_feedback": "Good answer",
+      "timestamp": "2025-10-01T00:31:50.531970",
+      "session_id": "ad599e75-2c1d-432e-aae5-8702977662f0",
+      "question_index": 0
+    },
+    null,
+    {
+      "score": 3,
+      "raw_feedback": "Needs improvement",
+      "timestamp": "2025-10-01T00:31:50.532097",
+      "session_id": "ad599e75-2c1d-432e-aae5-8702977662f0",
+      "question_index": 2
+    }
+  ],
+  "completed": false,
+  "current_question_index": 0
+}

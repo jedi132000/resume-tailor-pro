@@ -1,0 +1,35 @@
+{
+  "session_id": "0d78c277-bcc3-417e-8147-b3413a6d7abf",
+  "user_name": "Demo User",
+  "category": "Technical",
+  "num_questions": 1,
+  "start_time": "2025-09-30T22:40:01.001128",
+  "questions": [
+    {
+      "id": "tech_001",
+      "question": "Explain how you would design a scalable REST API for a high-traffic application.",
+      "focus_areas": [
+        "system design",
+        "scalability",
+        "API design"
+      ],
+      "ideal_structure": "Technical explanation with examples",
+      "time_limit": 180,
+      "tags": [
+        "REST API",
+        "scalability",
+        "system design"
+      ]
+    }
+  ],
+  "answers": [
+    {
+      "text": "I recently worked on optimizing a slow database query that was affecting our application performance. \n    \nThe original query was taking over 10 seconds to execute. I analyzed the execution plan and identified that we were missing proper indexes and doing unnecessary joins.\n\nMy approach was: 1) Add composite indexes on frequently queried columns, 2) Refactor the query to use more efficient joins, 3) Implement query result caching for frequently accessed data.\n\nThe result was a 95% performance improvement, reducing query time from 10+ seconds to under 500ms, which significantly improved user experience.",
+      "timestamp": "2025-09-30T22:40:01.001783",
+      "audio_file": null
+    }
+  ],
+  "feedback": [],
+  "completed": false,
+  "current_question_index": 0
+}

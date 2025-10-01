@@ -1,0 +1,80 @@
+research_task:
+  description: >
+    Extract EVERY keyword from the job posting. Create lists of:
+    1. Job title and company name
+    2. ALL technical skills (programming languages, frameworks, tools, platforms)
+    3. ALL action verbs used in job responsibilities
+    4. Required experience and qualifications
+    5. Any certifications or specific technologies mentioned
+    6. Industry-specific terminology and buzzwords
+    
+    Be thorough - find every word that could be used to customize a resume.
+  expected_output: >
+    Complete keyword extraction with:
+    - Job title and company name
+    - Every technical skill and tool mentioned
+    - All action verbs from job responsibilities
+    - Required qualifications and experience
+    - Industry terminology and specific requirements
+  agent: researcher
+
+profile_task:
+  description: >
+    Read the uploaded resume and extract ALL professional information including
+    work experience, skills, education, projects, and achievements.
+  expected_output: >
+    Complete candidate profile with all work experience, skills, education, and achievements
+  agent: profiler
+
+resume_strategy_task:
+  description: >
+    You MUST completely transform the original resume to match the job posting. Here's what you MUST do:
+    
+    STEP 1: Professional Summary - Rewrite it to include these elements:
+    - Use the job title from the posting
+    - Include 5-10 major technical keywords from job requirements
+    - Mention years of experience that match job requirements
+    - Use phrases similar to those in the job description
+    
+    STEP 2: Technical Skills - Add ALL technologies mentioned in job posting:
+    - Programming languages mentioned in job posting
+    - Frameworks and tools from job requirements
+    - Cloud platforms if mentioned
+    - Any other technical skills from the posting
+    - Organize them in order of importance to the job
+    
+    STEP 3: Work Experience - Completely rewrite ALL bullet points:
+    - Use the EXACT action verbs from the job posting
+    - Include specific technologies mentioned in the job
+    - Reference similar projects or responsibilities
+    - Add quantified results when possible
+    - Make each bullet sound like it directly relates to the job
+    
+    STEP 4: Add missing sections if helpful:
+    - "Relevant Projects" if mentioned in job posting
+    - "Certifications" if any are mentioned as requirements
+    - Any other sections that would strengthen the application
+    
+    EXAMPLE TRANSFORMATION:
+    Original bullet: "Worked with cloud platforms"
+    Job posting mentions: "Experience with AWS Lambda and CloudFormation"
+    New bullet: "Designed and implemented AWS Lambda functions and CloudFormation templates for scalable cloud infrastructure"
+    
+    The final resume should look like it was written BY SOMEONE WHO ALREADY WORKS IN THIS EXACT ROLE.
+  expected_output: >
+    A completely transformed resume that:
+    - Has a Professional Summary with job-specific keywords
+    - Lists ALL technical skills from the job posting
+    - Has work experience bullets rewritten with job posting language
+    - Includes company/role-specific terminology throughout
+    - Looks custom-made for this specific opportunity
+    - Is dramatically different from the original resume
+  agent: resume_strategist
+
+interview_preparation_task:
+  description: >
+    Create interview questions based on job requirements and candidate's real background.
+    Focus on actual skills and experience only.
+  expected_output: >
+    Interview questions based on real experience and job requirements
+  agent: interview_preparer

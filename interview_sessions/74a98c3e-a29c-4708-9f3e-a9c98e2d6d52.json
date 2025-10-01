@@ -1,0 +1,45 @@
+{
+  "session_id": "74a98c3e-a29c-4708-9f3e-a9c98e2d6d52",
+  "user_name": "Test User",
+  "category": "Behavioral",
+  "num_questions": 2,
+  "start_time": "2025-09-30T22:38:13.044780",
+  "questions": [
+    {
+      "id": "beh_005",
+      "question": "Describe a situation where you went above and beyond your job responsibilities.",
+      "focus_areas": [
+        "initiative",
+        "dedication",
+        "value creation"
+      ],
+      "ideal_structure": "STAR",
+      "time_limit": 120,
+      "tags": [
+        "initiative",
+        "extra mile",
+        "value creation"
+      ]
+    },
+    {
+      "id": "beh_001",
+      "question": "Tell me about a time when you had to lead a team through a challenging project.",
+      "focus_areas": [
+        "leadership",
+        "project management",
+        "problem-solving"
+      ],
+      "ideal_structure": "STAR",
+      "time_limit": 120,
+      "tags": [
+        "leadership",
+        "teamwork",
+        "project management"
+      ]
+    }
+  ],
+  "answers": [],
+  "feedback": [],
+  "completed": false,
+  "current_question_index": 0
+}

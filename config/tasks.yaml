@@ -1,0 +1,92 @@
+research_task:
+  description: >
+    Analyze the job posting and extract EVERY technical keyword, skill, tool, and requirement.
+    Create a complete list of:
+    
+    1. ALL technical skills mentioned (programming languages, frameworks, tools, platforms)
+    2. ALL action verbs used in job responsibilities
+    3. ALL specific requirements and qualifications
+    4. Company name and industry-specific terms
+    5. Years of experience requirements
+    6. Any certifications or specific technologies mentioned
+    
+    Focus on creating a comprehensive keyword list that can be used to completely 
+    customize a resume for maximum job match.
+  expected_output: >
+    A detailed job analysis containing:
+    - Complete list of ALL technical skills and tools mentioned in job posting
+    - List of ALL action verbs used in job responsibilities  
+    - All required and preferred qualifications
+    - Company-specific keywords and industry terms
+    - Experience level requirements
+    - Any other specific keywords that should appear in a tailored resume
+  agent: researcher
+
+profile_task:
+  description: >
+    Thoroughly analyze the uploaded resume content from {personal_writeup} and any GitHub 
+    information from {github_url}. Extract ALL relevant professional information including 
+    work experience, skills, education, certifications, projects, and achievements. 
+    Organize this information in a way that can be easily matched against job requirements. 
+    Create skill mappings, experience summaries, and achievement highlights that can be 
+    strategically emphasized based on different job requirements.
+  expected_output: >
+    A comprehensive candidate profile with: 1. Complete Skills Inventory (technical, soft, 
+    and domain-specific), 2. Detailed Work Experience with quantified achievements, 
+    3. Education and Certifications with relevance notes, 4. Projects with technology 
+    stacks and outcomes, 5. Professional Strengths and Value Propositions, 6. Career 
+    Progression and Growth Areas, 7. Industry Experience and Domain Knowledge. 
+    All information must be factual and verifiable from provided sources.
+
+resume_strategy_task:
+  description: >
+    Create an ULTRA-AGGRESSIVE resume that transforms the candidate's background to be a 
+    near-perfect match for the job posting. Execute MAXIMUM job-specific customization:
+    
+    1. **KEYWORD SATURATION**: Integrate 70%+ of job posting keywords throughout ALL 
+       sections. Use exact terminology from job posting while maintaining natural flow.
+    
+    2. **EXPERIENCE RECONSTRUCTION**: Completely rewrite EVERY bullet point to:
+       - Use identical action verbs from job posting
+       - Mirror job responsibility language exactly
+       - Incorporate specific technologies mentioned in posting
+       - Quantify using metrics similar to job requirements
+    
+    3. **TECHNICAL SKILLS AMPLIFICATION**: 
+       - Feature EVERY technology from job posting prominently
+       - Add related/complementary technologies
+       - Organize skills by job posting priority
+       - Show specific experience with each tool
+    
+    4. **STRATEGIC RESTRUCTURING**:
+       - Reorder sections for maximum job relevance
+       - Add job-specific sections if beneficial
+       - Emphasize experience most aligned with role
+    
+    5. **ACHIEVEMENT TRANSFORMATION**: Convert all accomplishments into job-specific 
+       success stories using similar language and metrics as job posting.
+    
+    MANDATE: Make every line feel written specifically for this exact job.
+  expected_output: >
+    An ultra-targeted resume in markdown format featuring:
+    - Professional summary with 70%+ keyword integration from job posting
+    - Skills section reorganized by job posting priority with all required technologies
+    - Work experience with every bullet rewritten using job-specific language
+    - Achievements transformed to match job success criteria and metrics
+    - Strategic section ordering for maximum job alignment
+    - Complete ATS optimization while maintaining readability
+    The resume should achieve maximum possible match score for this specific position.
+
+interview_preparation_task:
+  description: >
+    Create potential interview questions based ONLY on actual resume content and job 
+    requirements. DO NOT create talking points that reference fictional work experience 
+    or invented achievements. Focus on general interview preparation and questions 
+    that can be answered with real experience. If no actual work history is available, 
+    focus on behavioral questions and skill-based discussions.
+  expected_output: >
+    A document containing interview questions and general talking points that DO NOT 
+    reference fictional work experience. Questions should focus on actual skills, 
+    real projects (if any), and general behavioral scenarios. NO references to 
+    fake companies or invented achievements. You MUST return the actual complete 
+    content as the final answer, not a summary.

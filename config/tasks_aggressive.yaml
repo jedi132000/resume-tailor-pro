@@ -1,0 +1,65 @@
+research_task:
+  description: >
+    Analyze the job posting URL and extract EVERY keyword, skill, and requirement.
+    Make a simple list of:
+    - ALL technical skills mentioned
+    - ALL action verbs used in responsibilities
+    - Company name and job title
+    - Required experience and qualifications
+    - Any specific tools, frameworks, or technologies mentioned
+    
+    Your job is to find EVERYTHING that should be included in a customized resume.
+  expected_output: >
+    A comprehensive list containing:
+    - Every technical skill, tool, and technology from the job posting
+    - All action verbs and key phrases used in job responsibilities
+    - Company name, job title, and industry keywords
+    - Required qualifications and experience levels
+    - Any other important keywords that should appear in the resume
+  agent: researcher
+
+profile_task:
+  description: >
+    Read the uploaded resume file and extract all the candidate's actual experience, 
+    skills, education, and achievements. Create a complete inventory of everything 
+    the candidate has done that could be relevant to any job application.
+  expected_output: >
+    A complete profile with:
+    - All work experience with detailed descriptions
+    - Complete skills inventory (technical and soft skills)
+    - Education and certifications
+    - Projects and achievements
+    - Any other relevant professional information
+  agent: profiler
+
+resume_strategy_task:
+  description: >
+    Using the job requirements from research and candidate background from profiler,
+    create a COMPLETELY REWRITTEN resume that includes EVERY major keyword from the job posting.
+    
+    MUST DO:
+    1. Rewrite Professional Summary using job posting keywords
+    2. Add ALL technical skills from job posting to Skills section
+    3. Rewrite work experience bullets using job posting action verbs
+    4. Include company name and role-specific terminology throughout
+    5. Make it look like the resume was written specifically for this job
+    
+    The final resume should be DRAMATICALLY different from the original and feel 
+    custom-made for this specific position.
+  expected_output: >
+    A complete resume in markdown format that:
+    - Uses most keywords from the job posting throughout
+    - Has completely rewritten experience descriptions
+    - Includes all technical requirements from the job posting
+    - Feels like it was created specifically for this opportunity
+  agent: resume_strategist
+
+interview_preparation_task:
+  description: >
+    Create interview questions based on the job requirements and candidate's real background.
+    Focus on questions about actual skills and experience. DO NOT create questions about
+    fictional work experience or made-up achievements.
+  expected_output: >
+    Interview preparation document with relevant questions based on real experience
+    and job requirements. No fictional content.
+  agent: interview_preparer

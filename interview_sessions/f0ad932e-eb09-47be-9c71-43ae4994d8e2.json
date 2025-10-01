@@ -1,0 +1,93 @@
+{
+  "session_id": "f0ad932e-eb09-47be-9c71-43ae4994d8e2",
+  "user_name": "User",
+  "category": "Behavioral",
+  "num_questions": 5,
+  "start_time": "2025-10-01T00:03:57.844419",
+  "questions": [
+    {
+      "id": "beh_004",
+      "question": "Tell me about a time when you had to adapt to significant changes in your work environment.",
+      "focus_areas": [
+        "adaptability",
+        "change management",
+        "flexibility"
+      ],
+      "ideal_structure": "STAR",
+      "time_limit": 120,
+      "tags": [
+        "adaptability",
+        "change management",
+        "flexibility"
+      ]
+    },
+    {
+      "id": "beh_002",
+      "question": "Describe a situation where you had to deal with a difficult stakeholder or client.",
+      "focus_areas": [
+        "communication",
+        "conflict resolution",
+        "customer service"
+      ],
+      "ideal_structure": "STAR",
+      "time_limit": 120,
+      "tags": [
+        "communication",
+        "conflict resolution",
+        "stakeholder management"
+      ]
+    },
+    {
+      "id": "beh_003",
+      "question": "Give me an example of a time when you failed at something. How did you handle it?",
+      "focus_areas": [
+        "resilience",
+        "learning",
+        "self-awareness"
+      ],
+      "ideal_structure": "STAR",
+      "time_limit": 120,
+      "tags": [
+        "failure",
+        "learning",
+        "growth mindset"
+      ]
+    },
+    {
+      "id": "beh_001",
+      "question": "Tell me about a time when you had to lead a team through a challenging project.",
+      "focus_areas": [
+        "leadership",
+        "project management",
+        "problem-solving"
+      ],
+      "ideal_structure": "STAR",
+      "time_limit": 120,
+      "tags": [
+        "leadership",
+        "teamwork",
+        "project management"
+      ]
+    },
+    {
+      "id": "beh_005",
+      "question": "Describe a situation where you went above and beyond your job responsibilities.",
+      "focus_areas": [
+        "initiative",
+        "dedication",
+        "value creation"
+      ],
+      "ideal_structure": "STAR",
+      "time_limit": 120,
+      "tags": [
+        "initiative",
+        "extra mile",
+        "value creation"
+      ]
+    }
+  ],
+  "answers": [],
+  "feedback": [],
+  "completed": false,
+  "current_question_index": 0
+}
