@@ -1,0 +1,46 @@
+# Environment variables
+.env
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+
+# Virtual environment
+venv/
+.venv/
+env/
+ENV/
+
+# IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Temporary files
+*.tmp
+temp/
+tmp/
+
+# Interview session data (contains personal info)
+interview_sessions/
+
+# Uploaded resume files (personal data)
+uploaded_resume_*
+
+# Generated resumes (may contain personal info)
+tailored_resume.md
+interview_materials.md
+
+# User profiles (personal data)
+user_profiles.json
