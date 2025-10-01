@@ -380,8 +380,8 @@ def render_job_tailor_page():
                         class JobApplicationCrew():
                             """Job Application Crew"""
                             
-                            agents_config = 'config/agents_aggressive.yaml'
-                            tasks_config = 'config/tasks_ultra_aggressive.yaml'
+                            agents_config = 'config/agents.yaml'
+                            tasks_config = 'config/tasks.yaml'
                             
                             @agent
                             def researcher(self) -> Agent:
