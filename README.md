@@ -84,6 +84,14 @@ echo "OPENAI_API_KEY=your_api_key_here" > .env
 streamlit run app.py
 ```
 
+The app will be available at `http://localhost:8501`
+
+### 🧪 Quick Test
+
+1. **Resume Tailoring**: Upload a sample resume and paste a job description to see AI tailoring
+2. **Interview Practice**: Try the "General Interview Questions" category - answer "Tell me about yourself" to get AI feedback with scoring
+3. **Custom Questions**: Modify `interview_questions.json` to add your own questions
+
 ## 🎯 Usage Guide
 
 ### Resume Tailoring
