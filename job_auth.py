@@ -22,25 +22,64 @@ class JobBoardAuth:
     def setup_driver(self, headless=True):
         """Setup Chrome WebDriver"""
         try:
+            st.info("🔧 Setting up Chrome browser...")
+            
             from webdriver_manager.chrome import ChromeDriverManager
             from selenium.webdriver.chrome.service import Service
             
             chrome_options = Options()
             if headless:
                 chrome_options.add_argument("--headless")
+                st.info("🔇 Running in headless mode")
+            else:
+                st.info("🖥️ Browser window will open")
+                
             chrome_options.add_argument("--no-sandbox")
             chrome_options.add_argument("--disable-dev-shm-usage")
             chrome_options.add_argument("--disable-gpu")
             chrome_options.add_argument("--window-size=1920,1080")
+            chrome_options.add_argument("--disable-blink-features=AutomationControlled")
+            chrome_options.add_experimental_option("excludeSwitches", ["enable-automation"])
+            chrome_options.add_experimental_option('useAutomationExtension', False)
             chrome_options.add_argument("--user-agent=Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36")
             
             # Use webdriver-manager to handle Chrome driver
+            st.info("📥 Downloading Chrome driver if needed...")
             service = Service(ChromeDriverManager().install())
+            
+            st.info("🚀 Starting Chrome browser...")
             self.driver = webdriver.Chrome(service=service, options=chrome_options)
+            
+            # Execute script to remove automation detection
+            self.driver.execute_script("Object.defineProperty(navigator, 'webdriver', {get: () => undefined})")
+            
+            st.success("✅ Chrome browser ready!")
             return True
+            
+        except ImportError as e:
+            st.error("❌ Missing required packages:")
+            st.error("Please install: pip install selenium webdriver-manager")
+            st.code(f"ImportError: {str(e)}")
+            return False
+            
         except Exception as e:
-            st.error(f"Failed to setup browser: {str(e)}")
-            st.error("Make sure Google Chrome is installed on your system")
+            st.error(f"❌ Failed to setup browser: {str(e)}")
+            
+            # Provide specific troubleshooting based on error type
+            error_str = str(e).lower()
+            if "chrome" in error_str and "not found" in error_str:
+                st.error("🔧 **Chrome Installation Issue**")
+                st.info("💡 Please install Google Chrome from: https://www.google.com/chrome/")
+            elif "permission" in error_str:
+                st.error("🔧 **Permission Issue**")
+                st.info("💡 Try running with administrator privileges")
+            elif "timeout" in error_str:
+                st.error("🔧 **Network Issue**")
+                st.info("💡 Check your internet connection for downloading Chrome driver")
+            else:
+                st.error("🔧 **General Browser Setup Issue**")
+                st.info("💡 Try restarting the app or check Chrome installation")
+            
             return False
     
     def linkedin_auth(self, email, password):
@@ -350,6 +389,110 @@ class JobBoardAuth:
             st.error(f"Generic extraction error: {str(e)}")
             return None
     
+    def login_to_linkedin(self):
+        """Interactive LinkedIn login wrapper"""
+        try:
+            if not self.driver:
+                if not self.setup_driver(headless=False):
+                    return False
+            
+            st.info("🔐 Opening LinkedIn login page...")
+            st.info("👆 Please complete the login in the browser window that opens")
+            
+            # Navigate to LinkedIn login
+            self.driver.get("https://www.linkedin.com/login")
+            
+            # Wait for user to complete login manually
+            st.info("⏳ Waiting for you to complete login in the browser...")
+            st.info("✅ After logging in, the system will detect when you're on the LinkedIn homepage")
+            
+            # Wait up to 60 seconds for successful login
+            for i in range(60):
+                time.sleep(1)
+                current_url = self.driver.current_url
+                
+                # Check if user has successfully logged in
+                if any(indicator in current_url for indicator in ["feed", "mynetwork", "notifications"]):
+                    st.success("✅ LinkedIn login detected!")
+                    return True
+                
+                # Update progress
+                if i % 5 == 0:
+                    st.info(f"⏳ Still waiting... ({60-i}s remaining)")
+            
+            st.warning("⏰ Login timeout. Please try again.")
+            return False
+            
+        except Exception as e:
+            st.error(f"LinkedIn login error: {str(e)}")
+            return False
+    
+    def login_to_indeed(self):
+        """Interactive Indeed login wrapper"""
+        try:
+            if not self.driver:
+                if not self.setup_driver(headless=False):
+                    return False
+            
+            st.info("🔐 Opening Indeed login page...")
+            st.info("👆 Please complete the login in the browser window that opens")
+            
+            self.driver.get("https://secure.indeed.com/account/login")
+            
+            # Wait for user to complete login
+            st.info("⏳ Waiting for you to complete login in the browser...")
+            
+            for i in range(60):
+                time.sleep(1)
+                current_url = self.driver.current_url
+                
+                if any(indicator in current_url for indicator in ["account", "profile", "resume"]):
+                    st.success("✅ Indeed login detected!")
+                    return True
+                
+                if i % 5 == 0:
+                    st.info(f"⏳ Still waiting... ({60-i}s remaining)")
+            
+            st.warning("⏰ Login timeout. Please try again.")
+            return False
+            
+        except Exception as e:
+            st.error(f"Indeed login error: {str(e)}")
+            return False
+    
+    def login_to_glassdoor(self):
+        """Interactive Glassdoor login wrapper"""
+        try:
+            if not self.driver:
+                if not self.setup_driver(headless=False):
+                    return False
+            
+            st.info("🔐 Opening Glassdoor login page...")
+            st.info("👆 Please complete the login in the browser window that opens")
+            
+            self.driver.get("https://www.glassdoor.com/profile/login_input.htm")
+            
+            # Wait for user to complete login
+            st.info("⏳ Waiting for you to complete login in the browser...")
+            
+            for i in range(60):
+                time.sleep(1)
+                current_url = self.driver.current_url
+                
+                if any(indicator in current_url for indicator in ["member", "profile", "account"]):
+                    st.success("✅ Glassdoor login detected!")
+                    return True
+                
+                if i % 5 == 0:
+                    st.info(f"⏳ Still waiting... ({60-i}s remaining)")
+            
+            st.warning("⏰ Login timeout. Please try again.")
+            return False
+            
+        except Exception as e:
+            st.error(f"Glassdoor login error: {str(e)}")
+            return False
+
     def cleanup(self):
         """Clean up resources"""
         if self.driver:

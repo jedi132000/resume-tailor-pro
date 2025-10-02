@@ -52,11 +52,35 @@ def extract_job_keywords(job_description: str) -> dict:
         'full_text': job_description
     }
 
-def create_aggressive_tailoring_prompt(original_resume: str, job_analysis: dict) -> str:
+def create_aggressive_tailoring_prompt(original_resume: str, job_analysis: dict, aggressiveness_level: int = 8, include_keywords: bool = True, optimize_ats: bool = True) -> str:
     """Create a very specific prompt for aggressive resume tailoring"""
     
+    # Adjust aggressiveness based on level (1-10 scale)
+    if aggressiveness_level <= 3:
+        intensity = "subtle"
+        keyword_requirement = "some relevant"
+        rewrite_instruction = "lightly modify"
+    elif aggressiveness_level <= 6:
+        intensity = "moderate"
+        keyword_requirement = "most important"
+        rewrite_instruction = "significantly adjust"
+    else:  # 7-10
+        intensity = "aggressive"
+        keyword_requirement = "ALL"
+        rewrite_instruction = "completely rewrite"
+    
+    # Build keyword instruction based on settings
+    keyword_instruction = ""
+    if include_keywords:
+        keyword_instruction = f"- Use {keyword_requirement} technical keywords from the job posting"
+    
+    # Build ATS instruction based on settings
+    ats_instruction = ""
+    if optimize_ats:
+        ats_instruction = "- Format for ATS systems: use standard headings, bullet points, and clear sections"
+    
     prompt = f"""
-You are an expert resume writer. Your job is to completely transform the following resume to perfectly match a specific job posting.
+You are an expert resume writer. Your job is to transform the following resume to match a specific job posting with {intensity} tailoring.
 
 ORIGINAL RESUME:
 {original_resume}
@@ -67,32 +91,32 @@ JOB ANALYSIS:
 - Company: {job_analysis['company']}
 - Role: {job_analysis['role']}
 
-TRANSFORMATION REQUIREMENTS:
+TRANSFORMATION REQUIREMENTS (Aggressiveness Level: {aggressiveness_level}/10):
 
-1. PROFESSIONAL SUMMARY: Completely rewrite to include at least 8 keywords from the job posting. Make it sound like someone who already works in this exact role.
+1. PROFESSIONAL SUMMARY: {rewrite_instruction.title()} to include relevant keywords from the job posting. Make it align with this specific role.
 
-2. TECHNICAL SKILLS: Add ALL technical keywords from the job posting. Reorganize skills to prioritize job requirements.
+2. TECHNICAL SKILLS: {"Add ALL technical keywords" if include_keywords else "Include relevant technical skills"} from the job posting. {"Reorganize skills to prioritize job requirements." if aggressiveness_level > 5 else "Adjust skills section as needed."}
 
-3. WORK EXPERIENCE: Rewrite EVERY bullet point using:
+3. WORK EXPERIENCE: {rewrite_instruction.title()} bullet points using:
    - Action verbs from the job posting
-   - Technical keywords from the job requirements
+   {"- Technical keywords from the job requirements" if include_keywords else "- Relevant technical terms"}
    - Similar project types and responsibilities
    - Quantified results where possible
 
-4. STRUCTURE: Optimize section order and add new sections if helpful for this role.
+4. STRUCTURE: {"Optimize section order and add new sections if helpful for this role." if aggressiveness_level > 6 else "Keep existing structure but enhance content."}
 
 CRITICAL RULES:
-- Use EVERY technical keyword from the job posting somewhere in the resume
-- Make the resume feel like it was written specifically for this job
-- Keep all information truthful but reframe it aggressively for this role
-- The result should be dramatically different from the original
+{keyword_instruction}
+- Keep all information truthful but reframe it for this role
+{"- Make the resume feel like it was written specifically for this job" if aggressiveness_level > 6 else "- Enhance the resume to better match this job"}
+{ats_instruction}
 
 OUTPUT FORMAT: Return ONLY the complete tailored resume in markdown format, nothing else.
 """
     
     return prompt
 
-def tailor_resume_with_openai(original_resume: str, job_description: str) -> str:
+def tailor_resume_with_openai(original_resume: str, job_description: str, aggressiveness_level: int = 8, include_keywords: bool = True, optimize_ats: bool = True) -> str:
     """Use OpenAI API directly to tailor the resume"""
     
     try:
@@ -102,8 +126,19 @@ def tailor_resume_with_openai(original_resume: str, job_description: str) -> str
         # Analyze job posting
         job_analysis = extract_job_keywords(job_description)
         
-        # Create tailoring prompt
-        prompt = create_aggressive_tailoring_prompt(original_resume, job_analysis)
+        # Create tailoring prompt with aggressiveness level
+        prompt = create_aggressive_tailoring_prompt(original_resume, job_analysis, aggressiveness_level, include_keywords, optimize_ats)
+        
+        # Adjust system message and temperature based on aggressiveness
+        if aggressiveness_level <= 3:
+            system_message = "You are an expert resume writer who makes subtle, professional adjustments to match job requirements while maintaining the original style."
+            temperature = 0.3
+        elif aggressiveness_level <= 6:
+            system_message = "You are an expert resume writer who strategically tailors resumes to job postings, making significant improvements while keeping core content."
+            temperature = 0.5
+        else:  # 7-10
+            system_message = "You are an expert resume writer who specializes in aggressively tailoring resumes to specific job postings. You completely rewrite content to match job requirements."
+            temperature = 0.7
         
         # Call OpenAI API
         response = client.chat.completions.create(
@@ -111,14 +146,14 @@ def tailor_resume_with_openai(original_resume: str, job_description: str) -> str
             messages=[
                 {
                     "role": "system", 
-                    "content": "You are an expert resume writer who specializes in aggressively tailoring resumes to specific job postings. You always include job-specific keywords and completely rewrite content to match job requirements."
+                    "content": system_message
                 },
                 {
                     "role": "user", 
                     "content": prompt
                 }
             ],
-            temperature=0.7,
+            temperature=temperature,
             max_tokens=3000
         )
         
