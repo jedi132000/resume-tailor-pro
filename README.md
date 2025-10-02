@@ -1,16 +1,61 @@
-# 🎯 AI Resume Tailor Pro
+# 🎯 Resume Tailor Pro
 
-Intelligent resume tailoring system with advanced job board authentication, multi-format file support, and aggressive AI customization for maximum job relevance.
+A powerful AI-driven application that helps job seekers tailor t## 📁 Project Structure
 
-## ✨ Key Features
+```
+taylor_job/
+├── app.py                      # Complete application (all-in-one)
+├── interview_questions.json    # Question database (optional)
+├── interview_sessions/         # Session persistence directory
+├── requirements.txt           # Python dependencies  
+├── .env                       # Environment variables (create this)
+└── README.md                  # This file
+```
 
-- **🔒 Job Board Authentication**: Direct login to LinkedIn, Indeed, and Glassdoor for protected job postings
-- **📁 Multi-Format Support**: Upload resumes in PDF, DOCX, TXT, or Markdown formats
-- **🎯 Aggressive Tailoring**: Advanced AI system with 10-level customization intensity
-- **🔍 Content Quality Detection**: Real-time job description quality assessment with scoring
-- **🛡️ Smart Error Handling**: Intelligent detection of generic AI responses with retry logic
-- **🔗 URL Auto-Conversion**: Automatic conversion of LinkedIn collection URLs to direct job links
-- **📊 Real-Time Feedback**: Live content quality indicators and processing status
+**Simple Structure:** Everything is contained in a single `app.py` file for easy deployment and management.
+
+### 📋 Sample Question Database
+
+The included `interview_questions.json` provides:
+
+- **100+ Questions** across 6 major categories
+- **Difficulty Levels**: Easy, Medium, Hard
+- **Question Types**: Behavioral, Technical, Situational
+- **Professional Categories**:
+  - General Interview Questions (8 questions)
+  - Technical Questions (15 questions)
+  - Leadership & Management (12 questions)  
+  - Customer Service (10 questions)
+  - Sales & Business Development (10 questions)
+  - Problem-Solving & Critical Thinking (8 questions)
+
+**Note**: The app works with or without this file - it includes fallback default questions. practice interview skills with real-time feedback and scoring.
+
+## 🌟 Features
+
+### Resume Tailoring
+- **Multi-format Support**: Upload resumes in PDF, DOCX, TXT, or MD format
+- **AI-Powered Tailoring**: Uses OpenAI GPT-4 or CrewAI for intelligent resume optimization
+- **Job Board Integration**: Direct job posting analysis from LinkedIn, Indeed, and Glassdoor
+- **Smart Analysis**: Extracts key requirements and tailors resume content accordingly
+
+### Interview Practice System ⭐ NEW!
+- **Comprehensive Question Database**: 100+ categorized interview questions
+  - General Interview Questions
+  - Technical Questions  
+  - Leadership & Management
+  - Customer Service
+  - Sales & Business Development
+  - Problem-Solving & Critical Thinking
+- **AI-Powered Feedback**: Real-time scoring (1-5 scale) with detailed analysis
+- **STAR Method Analysis**: Evaluates responses using Situation, Task, Action, Result framework
+- **Session Management**: Persistent interview sessions with progress tracking
+- **Performance Analytics**: Track improvement over time with detailed metrics
+
+### Job Board Authentication
+- **LinkedIn Integration**: Secure authentication and job posting analysis
+- **Indeed Support**: Direct job URL processing and requirement extraction
+- **Glassdoor Compatibility**: Company and role analysis capabilities
 
 ## 🚀 Quick Start
 
@@ -39,94 +84,194 @@ echo "OPENAI_API_KEY=your_api_key_here" > .env
 streamlit run app.py
 ```
 
-## 📋 How to Use
+## 🎯 Usage Guide
 
-### 1. Upload Your Resume
-- Supports **PDF, DOCX, TXT, and Markdown** files
-- Automatic text extraction and formatting
-- Preview extracted content before processing
+### Resume Tailoring
 
-### 2. Get Job Description
-**Option A: Job Board Authentication**
-- Click "Login to Job Boards" 
-- Choose LinkedIn, Indeed, or Glassdoor
-- Interactive login with session management
-- Fetch protected job postings directly
+1. **Navigate to Resume Tailoring Tab**
+2. **Choose Your AI Engine**:
+   - **OpenAI GPT-4**: Premium quality, requires API key
+   - **CrewAI**: Alternative AI engine with specialized agents
 
-**Option B: URL Fetching**
-- Paste job URL (automatic LinkedIn format conversion)
-- Real-time content quality assessment
-- Quality score and improvement suggestions
+3. **Upload Your Resume**: Support for PDF, DOCX, TXT, MD formats
 
-**Option C: Manual Input**
-- Paste job description directly
-- Instant content quality validation
+4. **Add Job Information**:
+   - Paste job posting text directly, OR
+   - Enter job board URLs (LinkedIn, Indeed, Glassdoor)
 
-### 3. Customize Tailoring
-- **Aggressiveness Level**: 1-10 scale for customization intensity
-- **Content Quality Check**: Ensure high-quality job descriptions
-- **Smart Retry Logic**: Automatic handling of generic AI responses
+5. **Get Tailored Resume**: AI analyzes requirements and optimizes your resume
 
-### 4. Generate & Download
-- AI-powered resume customization
-- Job-specific keyword optimization
-- Download tailored resume in original format
+### Interview Practice ⭐ NEW!
 
-## 🛠️ Core Architecture
+1. **Navigate to Interview Practice Tab**
+2. **Select Question Category**: Choose from built-in categories or use custom questions
+3. **Answer Questions**: Type your responses in the text area
+4. **Submit for AI Feedback**:
+   - Instant scoring (1-5 scale)
+   - Detailed strengths analysis
+   - Areas for improvement
+   - STAR method evaluation
+   - Actionable suggestions
 
-- `app.py` - Main application with enhanced UI and job board integration
-- `job_auth.py` - Complete authentication system for job boards
-- `direct_tailoring.py` - Advanced AI tailoring engine with quality controls
-- `interview_manager.py` - Interview practice and analytics features
-- `utils.py` - Utility functions and helpers
+5. **Track Progress**: Review session history and analytics
 
-## 🔧 Technical Features
+#### 📝 Custom Question Database
 
-### Job Board Authentication
-- **Selenium WebDriver**: Chrome-based automation with anti-detection measures
-- **Session Management**: Persistent login sessions with individual logout capabilities  
-- **Interactive Login**: Manual login flow for maximum reliability
-- **Multi-Platform Support**: LinkedIn, Indeed, Glassdoor integration
+The app includes a sample `interview_questions.json` file with 100+ categorized questions. You can:
 
-### AI Tailoring Engine
-- **Direct OpenAI Integration**: GPT-4 powered with dynamic parameter control
-- **Aggressiveness Scaling**: 1-10 intensity levels for customization depth
-- **Content Quality Validation**: Real-time assessment with scoring algorithm
-- **Generic Response Detection**: Intelligent retry logic for poor AI outputs
-- **Keyword Optimization**: Advanced job-specific terminology matching
+- **Use Built-in Questions**: The app works without the JSON file using default questions
+- **Customize Questions**: Modify `interview_questions.json` to add your own questions
+- **Create Categories**: Add new question categories for specialized roles
 
-### File Processing
-- **Multi-Format Support**: PDF (PyPDF2), DOCX (python-docx), TXT, Markdown
-- **Text Extraction**: Automatic formatting preservation and cleanup
-- **Content Preview**: Extracted text validation before processing
+## � Project Structure
 
-### URL Processing
-- **Auto-Conversion**: LinkedIn collections URLs to direct job view format
-- **Content Scraping**: BeautifulSoup4 with quality assessment
-- **Error Handling**: Comprehensive validation and user feedback
+```
+taylor_job/
+├── app.py                      # Main Streamlit application
+├── interview_manager.py        # Interview practice core logic
+├── interview_analytics.py      # Performance tracking and analytics
+├── interview_questions.json    # Question database
+├── direct_tailoring.py         # OpenAI-based resume tailoring
+├── crewai_tailoring.py        # CrewAI-based resume tailoring
+├── job_auth.py                # Job board authentication
+├── interview_sessions/         # Session persistence directory
+├── requirements.txt           # Python dependencies
+├── .env                       # Environment variables (create this)
+└── README.md                  # This file
+```
 
-## 🚨 Troubleshooting
+## 🔧 Configuration
 
-### Job Fetching Issues
-- **URL Format**: Ensure LinkedIn URLs are direct job links, not collection URLs
-- **Authentication**: Use interactive login if automatic auth fails
-- **Content Quality**: Check quality score - aim for 70+ for best results
+### AI Engine Setup
+- **OpenAI GPT-4**: Set `OPENAI_API_KEY` in `.env` file for all AI features
 
-### AI Response Problems
-- **Generic Responses**: System auto-detects and retries with enhanced prompts
-- **Low Quality Input**: Improve job description quality for better AI output
-- **API Limits**: Check OpenAI API usage and rate limits
+### Interview Question Customization
 
-### File Upload Issues
-- **Supported Formats**: PDF, DOCX, TXT, MD only
-- **File Size**: Keep resumes under 10MB for optimal processing
-- **Text Extraction**: Preview extracted text before tailoring
+The app includes a sample `interview_questions.json` with the following structure:
 
-## 🔒 Security & Privacy
+```json
+{
+  "categories": [
+    {
+      "name": "General Interview Questions",
+      "description": "Common questions asked in most interviews",
+      "questions": [
+        {
+          "id": "gen_001",
+          "question": "Tell me about yourself.",
+          "difficulty": "Easy",
+          "type": "behavioral"
+        }
+      ]
+    }
+  ]
+}
+```
 
-- **Local Processing**: All resume data processed locally
-- **Secure Authentication**: No credential storage, session-based login
-- **API Security**: OpenAI API key stored in secure .env file
+#### 🎯 How to Generate Custom Questions
+
+1. **Use the Sample**: The included `interview_questions.json` has 100+ questions across categories:
+   - General Interview Questions
+   - Technical Questions
+   - Leadership & Management
+   - Customer Service
+   - Sales & Business Development
+   - Problem-Solving & Critical Thinking
+
+2. **Add Your Own Categories**:
+   ```json
+   {
+     "name": "Your Custom Category",
+     "description": "Description of your category",
+     "questions": [...]
+   }
+   ```
+
+3. **Create Role-Specific Questions**:
+   - Software Engineering
+   - Data Science
+   - Marketing
+   - Project Management
+   - Healthcare
+   - Finance
+
+4. **Question Properties**:
+   - `id`: Unique identifier
+   - `question`: The interview question text
+   - `difficulty`: "Easy", "Medium", or "Hard"
+   - `type`: "behavioral", "technical", "situational"
+
+#### 🚀 Using Without Custom Questions
+The app works perfectly without the JSON file using built-in default questions!
+
+## 🐛 Troubleshooting
+
+### Common Issues
+
+1. **"OpenAI API Error"**
+   - Verify your API key in `.env` file
+   - Check API key permissions and quota
+   - Try switching to CrewAI engine
+
+2. **"Port already in use"**
+   ```bash
+   pkill -f streamlit
+   streamlit run app.py --server.port 8502
+   ```
+
+3. **Interview feedback not appearing**
+   - Check browser console for errors
+   - Verify session persistence in `interview_sessions/` directory
+   - Review debug output in terminal
+
+4. **File upload issues**
+   - Ensure file format is supported (PDF, DOCX, TXT, MD)
+   - Check file size limits
+   - Verify file is not corrupted
+
+### Debug Mode
+Enable enhanced debugging by checking terminal output while using the application.
+
+## 🔮 Recent Updates
+
+### Version 3.0 - Consolidated Single File ⭐ LATEST!
+- ✅ **Simplified Architecture**: Everything in one `app.py` file
+- ✅ **Easy Deployment**: No complex module dependencies
+- ✅ **Complete Interview System**: AI feedback, scoring, session persistence
+- ✅ **Resume Tailoring**: OpenAI-powered with job content validation
+- ✅ **File Support**: PDF, DOCX, TXT formats
+- ✅ **Web Scraping**: URL-based job content fetching
+- ✅ **Clean Codebase**: Consolidated for better maintainability
+
+## 🤝 Contributing
+
+1. Fork the repository
+2. Create a feature branch (`git checkout -b feature/AmazingFeature`)
+3. Commit your changes (`git commit -m 'Add AmazingFeature'`)
+4. Push to the branch (`git push origin feature/AmazingFeature`)
+5. Open a Pull Request
+
+## 📄 License
+
+This project is licensed under the MIT License - see the LICENSE file for details.
+
+## 🙏 Acknowledgments
+
+- OpenAI for GPT-4 API
+- CrewAI for alternative AI engine
+- Streamlit for the web framework
+- The job seeker community for feedback and requirements
+
+## 📞 Support
+
+For support, issues, or feature requests:
+- Create an issue in the GitHub repository
+- Check the troubleshooting section above
+- Review debug output in terminal for technical issues
+
+---
+
+**Built with ❤️ for job seekers everywhere**
 - **Data Protection**: No resume data transmitted except to OpenAI API
 
 ## 📈 Performance Optimization

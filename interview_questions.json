@@ -1,0 +1,227 @@
+{
+  "categories": [
+    {
+      "name": "General",
+      "description": "Common interview questions applicable to most roles",
+      "questions": [
+        {
+          "id": "gen_001",
+          "question": "Tell me about yourself.",
+          "difficulty": "Easy",
+          "type": "behavioral"
+        },
+        {
+          "id": "gen_002", 
+          "question": "Why are you interested in this position?",
+          "difficulty": "Easy",
+          "type": "motivational"
+        },
+        {
+          "id": "gen_003",
+          "question": "What are your greatest strengths?",
+          "difficulty": "Medium",
+          "type": "self-assessment"
+        },
+        {
+          "id": "gen_004",
+          "question": "What is your biggest weakness?",
+          "difficulty": "Medium",
+          "type": "self-assessment"
+        },
+        {
+          "id": "gen_005",
+          "question": "Where do you see yourself in 5 years?",
+          "difficulty": "Medium",
+          "type": "career-planning"
+        },
+        {
+          "id": "gen_006",
+          "question": "Why are you leaving your current job?",
+          "difficulty": "Medium",
+          "type": "situational"
+        },
+        {
+          "id": "gen_007",
+          "question": "Describe a challenging situation you faced at work and how you handled it.",
+          "difficulty": "Hard",
+          "type": "behavioral"
+        },
+        {
+          "id": "gen_008",
+          "question": "How do you handle stress and pressure?",
+          "difficulty": "Medium",
+          "type": "behavioral"
+        }
+      ]
+    },
+    {
+      "name": "Technical - Software Development",
+      "description": "Technical questions for software developers and engineers",
+      "questions": [
+        {
+          "id": "tech_001",
+          "question": "Explain the difference between object-oriented programming and functional programming.",
+          "difficulty": "Medium",
+          "type": "technical"
+        },
+        {
+          "id": "tech_002",
+          "question": "What is the time complexity of different sorting algorithms?",
+          "difficulty": "Medium",
+          "type": "technical"
+        },
+        {
+          "id": "tech_003",
+          "question": "How would you design a system to handle millions of users?",
+          "difficulty": "Hard",
+          "type": "system-design"
+        },
+        {
+          "id": "tech_004",
+          "question": "Explain the concept of database normalization.",
+          "difficulty": "Medium",
+          "type": "technical"
+        },
+        {
+          "id": "tech_005",
+          "question": "What is the difference between SQL and NoSQL databases?",
+          "difficulty": "Easy",
+          "type": "technical"
+        },
+        {
+          "id": "tech_006",
+          "question": "How do you ensure code quality in your projects?",
+          "difficulty": "Medium",
+          "type": "process"
+        },
+        {
+          "id": "tech_007",
+          "question": "Describe your experience with version control systems like Git.",
+          "difficulty": "Easy",
+          "type": "tools"
+        }
+      ]
+    },
+    {
+      "name": "Leadership & Management",
+      "description": "Questions focused on leadership and management skills",
+      "questions": [
+        {
+          "id": "lead_001",
+          "question": "Describe your leadership style.",
+          "difficulty": "Medium",
+          "type": "behavioral"
+        },
+        {
+          "id": "lead_002",
+          "question": "How do you motivate team members?",
+          "difficulty": "Medium",
+          "type": "management"
+        },
+        {
+          "id": "lead_003",
+          "question": "Tell me about a time you had to deal with a difficult team member.",
+          "difficulty": "Hard",
+          "type": "behavioral"
+        },
+        {
+          "id": "lead_004",
+          "question": "How do you prioritize tasks and manage deadlines?",
+          "difficulty": "Medium",
+          "type": "process"
+        },
+        {
+          "id": "lead_005",
+          "question": "Describe a time when you had to make a difficult decision as a leader.",
+          "difficulty": "Hard",
+          "type": "behavioral"
+        },
+        {
+          "id": "lead_006",
+          "question": "How do you handle conflicts within your team?",
+          "difficulty": "Medium",
+          "type": "management"
+        }
+      ]
+    },
+    {
+      "name": "Customer Service",
+      "description": "Questions for customer-facing roles and service positions",
+      "questions": [
+        {
+          "id": "cs_001",
+          "question": "How would you handle an angry customer?",
+          "difficulty": "Medium",
+          "type": "situational"
+        },
+        {
+          "id": "cs_002",
+          "question": "Describe a time when you went above and beyond for a customer.",
+          "difficulty": "Medium",
+          "type": "behavioral"
+        },
+        {
+          "id": "cs_003",
+          "question": "How do you prioritize multiple customer requests?",
+          "difficulty": "Medium",
+          "type": "process"
+        },
+        {
+          "id": "cs_004",
+          "question": "What does excellent customer service mean to you?",
+          "difficulty": "Easy",
+          "type": "conceptual"
+        },
+        {
+          "id": "cs_005",
+          "question": "How would you handle a situation where you don't know the answer to a customer's question?",
+          "difficulty": "Medium",
+          "type": "situational"
+        }
+      ]
+    },
+    {
+      "name": "Sales",
+      "description": "Questions for sales professionals and business development roles",
+      "questions": [
+        {
+          "id": "sales_001",
+          "question": "How do you approach building relationships with new clients?",
+          "difficulty": "Medium",
+          "type": "process"
+        },
+        {
+          "id": "sales_002",
+          "question": "Describe your sales process from lead to close.",
+          "difficulty": "Medium",
+          "type": "process"
+        },
+        {
+          "id": "sales_003",
+          "question": "How do you handle rejection?",
+          "difficulty": "Medium",
+          "type": "behavioral"
+        },
+        {
+          "id": "sales_004",
+          "question": "Tell me about your biggest sales achievement.",
+          "difficulty": "Easy",
+          "type": "accomplishment"
+        },
+        {
+          "id": "sales_005",
+          "question": "How do you stay motivated during slow periods?",
+          "difficulty": "Medium",
+          "type": "behavioral"
+        }
+      ]
+    }
+  ],
+  "evaluation_criteria": {
+    "clarity": "How clear and articulate is the response?",
+    "relevance": "How well does the answer address the question?",
+    "depth": "How detailed and comprehensive is the response?",
+    "examples": "Does the candidate provide specific examples or evidence?",
+    "professionalism": "How professional and appropriate is the response?"
+  }
+}
