@@ -9,3 +9,6 @@ beautifulsoup4
 selenium
 webdriver-manager
 crewai-tools>=0.1.0
+# Speech Recognition (Optional - for interview practice)
+SpeechRecognition
+pyaudio

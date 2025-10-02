@@ -1,6 +1,26 @@
 # 🎯 Resume Tailor Pro
 
-A powerful AI-driven application that helps job seekers tailor t## 📁 Project Structure
+A powerful AI-driven application that helps job seekers tailor their resumes and practice interview ski## 📂 Consolidated Architecture
+
+```
+taylor_job/
+├── app.py                      # Complete application (single file)
+├── interview_questions.json    # Optional question database
+├── interview_sessions/         # Session persistence directory
+├── requirements.txt           # Python dependencies
+├── .env                       # Environment variables (create this)
+└── README.md                  # This documentation
+```
+
+**All-in-One Design**: The entire application is consolidated into a single `app.py` file containing:
+- Resume tailoring with OpenAI GPT-4
+- Speech-enabled interview practice system
+- Name extraction and auto-population
+- AI feedback with context awareness
+- Session management and analytics
+- Complete UI/UX with professional designme feedback and scoring.
+
+## 📁 Project Structure
 
 ```
 taylor_job/
@@ -14,23 +34,6 @@ taylor_job/
 
 **Simple Structure:** Everything is contained in a single `app.py` file for easy deployment and management.
 
-### 📋 Sample Question Database
-
-The included `interview_questions.json` provides:
-
-- **100+ Questions** across 6 major categories
-- **Difficulty Levels**: Easy, Medium, Hard
-- **Question Types**: Behavioral, Technical, Situational
-- **Professional Categories**:
-  - General Interview Questions (8 questions)
-  - Technical Questions (15 questions)
-  - Leadership & Management (12 questions)  
-  - Customer Service (10 questions)
-  - Sales & Business Development (10 questions)
-  - Problem-Solving & Critical Thinking (8 questions)
-
-**Note**: The app works with or without this file - it includes fallback default questions. practice interview skills with real-time feedback and scoring.
-
 ## 🌟 Features
 
 ### Resume Tailoring
@@ -39,18 +42,16 @@ The included `interview_questions.json` provides:
 - **Job Board Integration**: Direct job posting analysis from LinkedIn, Indeed, and Glassdoor
 - **Smart Analysis**: Extracts key requirements and tailors resume content accordingly
 
-### Interview Practice System ⭐ NEW!
-- **Comprehensive Question Database**: 100+ categorized interview questions
-  - General Interview Questions
-  - Technical Questions  
-  - Leadership & Management
-  - Customer Service
-  - Sales & Business Development
-  - Problem-Solving & Critical Thinking
-- **AI-Powered Feedback**: Real-time scoring (1-5 scale) with detailed analysis
+### 🎤 Speech-Enabled Interview Practice System
+- **🎤 Speech-to-Text Integration**: Practice interviews by speaking naturally using your microphone
+- **🎯 Personalized AI Questions**: Custom questions generated from your tailored resume and job description
+- **Name Auto-Population**: Automatically extracts and populates your name from uploaded resumes
+- **AI-Powered Feedback**: Context-aware scoring (1-5 scale) that references your background
 - **STAR Method Analysis**: Evaluates responses using Situation, Task, Action, Result framework
-- **Session Management**: Persistent interview sessions with progress tracking
-- **Performance Analytics**: Track improvement over time with detailed metrics
+- **🎤 Speech Quality Analysis**: Analyzes pace, filler words, professional language, and confidence
+- **Transcript Editing**: Speak first, then edit the transcript for perfect responses
+- **Session Management**: Persistent interview sessions with comprehensive analytics
+- **Performance Tracking**: Monitor improvement with speech metrics and gamified progress
 
 ### Job Board Authentication
 - **LinkedIn Integration**: Secure authentication and job posting analysis
@@ -60,9 +61,10 @@ The included `interview_questions.json` provides:
 ## 🚀 Quick Start
 
 ### Prerequisites
-- Python 3.10+
-- OpenAI API key
-- Chrome browser (for job board authentication)
+- **Python 3.8+** (Tested on Python 3.13)
+- **OpenAI API key** (for AI features)
+- **Virtual environment** (recommended)
+- **For Speech Features**: Microphone access and system audio dependencies
 
 ### Installation
 ```bash
@@ -72,8 +74,12 @@ cd taylor_job
 python -m venv venv
 source venv/bin/activate  # Windows: venv\Scripts\activate
 
-# Install dependencies
+# Install core dependencies
 pip install -r requirements.txt
+
+# Install speech recognition dependencies (macOS)
+brew install portaudio  # Required for PyAudio
+pip install pyaudio SpeechRecognition
 
 # Configure API key
 echo "OPENAI_API_KEY=your_api_key_here" > .env
@@ -81,10 +87,12 @@ echo "OPENAI_API_KEY=your_api_key_here" > .env
 
 ### Launch Application
 ```bash
-streamlit run app.py
+# Activate virtual environment and run
+source venv/bin/activate
+streamlit run app.py --server.port 8509
 ```
 
-The app will be available at `http://localhost:8501`
+The app will be available at `http://localhost:8509`
 
 ### 🧪 Quick Test
 
@@ -109,19 +117,23 @@ The app will be available at `http://localhost:8501`
 
 5. **Get Tailored Resume**: AI analyzes requirements and optimizes your resume
 
-### Interview Practice ⭐ NEW!
+### Interview Practice 🎤 SPEECH-ENABLED!
 
 1. **Navigate to Interview Practice Tab**
-2. **Select Question Category**: Choose from built-in categories or use custom questions
-3. **Answer Questions**: Type your responses in the text area
-4. **Submit for AI Feedback**:
+2. **Select Question Category**: Choose from built-in categories or **🎯 Personalized Interview** (if you've tailored a resume)
+3. **Choose Input Method**: 
+   - **🎤 Speak your answer**: Most realistic practice using voice
+   - **✍️ Type your answer**: Traditional text input  
+   - **🔄 Both**: Speak first, then edit transcript
+4. **AI Analysis**: Get comprehensive feedback including:
    - Instant scoring (1-5 scale)
    - Detailed strengths analysis
    - Areas for improvement
    - STAR method evaluation
-   - Actionable suggestions
+   - **🎤 Speech quality analysis** (pace, filler words, confidence)
+   - Personalized suggestions
 
-5. **Track Progress**: Review session history and analytics
+5. **Track Progress**: Review session history and analytics with speech metrics
 
 #### 📝 Custom Question Database
 
@@ -242,14 +254,15 @@ Enable enhanced debugging by checking terminal output while using the applicatio
 
 ## 🔮 Recent Updates
 
-### Version 3.0 - Consolidated Single File ⭐ LATEST!
-- ✅ **Simplified Architecture**: Everything in one `app.py` file
-- ✅ **Easy Deployment**: No complex module dependencies
-- ✅ **Complete Interview System**: AI feedback, scoring, session persistence
-- ✅ **Resume Tailoring**: OpenAI-powered with job content validation
-- ✅ **File Support**: PDF, DOCX, TXT formats
-- ✅ **Web Scraping**: URL-based job content fetching
-- ✅ **Clean Codebase**: Consolidated for better maintainability
+### Version 4.0 - Speech-Enabled Interview Practice ⭐ LATEST!
+- ✅ **🎤 Speech-to-Text Integration**: Full voice-enabled interview practice
+- ✅ **🎯 Personalized AI Questions**: Custom questions from resume + job description
+- ✅ **Name Auto-Population**: Seamless name extraction from resumes
+- ✅ **Context-Aware AI Feedback**: References your specific background and experience  
+- ✅ **Speech Quality Analysis**: Comprehensive verbal communication assessment
+- ✅ **Enhanced UI/UX**: Professional gradient design with gamification
+- ✅ **Complete Consolidation**: Everything in single `app.py` file
+- ✅ **Robust Dependencies**: Full speech recognition stack with error handling
 
 ## 🤝 Contributing
 
