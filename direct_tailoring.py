@@ -13,8 +13,43 @@ from dotenv import load_dotenv
 # Load environment variables from .env file
 load_dotenv()
 
+def validate_job_content(job_description: str) -> dict:
+    """Validate the quality of extracted job content"""
+    if not job_description or len(job_description.strip()) < 50:
+        return {"valid": False, "reason": "Content too short", "score": 0}
+    
+    content = job_description.lower()
+    
+    # Check for job-related indicators
+    job_indicators = ["responsibilities", "requirements", "qualifications", "experience", 
+                     "skills", "role", "position", "job", "duties", "candidate"]
+    indicator_count = sum(1 for indicator in job_indicators if indicator in content)
+    
+    # Check for navigation/website noise
+    noise_indicators = ["cookie", "privacy policy", "sign in", "log in", "click here"]
+    noise_count = sum(1 for noise in noise_indicators if noise in content)
+    
+    # Calculate quality score
+    content_score = (indicator_count * 10) - (noise_count * 5)
+    length_score = min(len(job_description) / 500, 10)
+    total_score = content_score + length_score
+    
+    is_valid = total_score > 15 and indicator_count >= 3
+    
+    return {
+        "valid": is_valid,
+        "score": total_score,
+        "job_indicators": indicator_count,
+        "noise_indicators": noise_count,
+        "length": len(job_description),
+        "reason": "Good job content" if is_valid else "Low quality - may be webpage navigation"
+    }
+
 def extract_job_keywords(job_description: str) -> dict:
     """Extract keywords from job description using direct processing"""
+    
+    # Validate content quality first
+    validation = validate_job_content(job_description)
     
     # Common technical skills patterns
     tech_patterns = [
@@ -49,7 +84,8 @@ def extract_job_keywords(job_description: str) -> dict:
         'action_verbs': list(set(action_verbs)),
         'company': company,
         'role': role,
-        'full_text': job_description
+        'full_text': job_description,
+        'validation': validation
     }
 
 def create_aggressive_tailoring_prompt(original_resume: str, job_analysis: dict, aggressiveness_level: int = 8, include_keywords: bool = True, optimize_ats: bool = True) -> str:
@@ -158,6 +194,47 @@ def tailor_resume_with_openai(original_resume: str, job_description: str, aggres
         )
         
         tailored_resume = response.choices[0].message.content.strip()
+        
+        # Check if OpenAI returned the generic "without specific details" response
+        if "without the specific details" in tailored_resume.lower() or "cannot generate a tailored resume" in tailored_resume.lower():
+            # This means the job description quality was too poor
+            validation = job_analysis.get('validation', {})
+            
+            error_msg = """
+🔧 **Job Description Quality Issue Detected**
+
+The AI couldn't tailor your resume because the job description lacks sufficient detail. This typically happens when:
+
+📋 **Common Causes:**
+• Job description was fetched from a URL but only got webpage navigation
+• LinkedIn/Indeed page didn't load the actual job content  
+• Job posting contains mostly generic text or formatting
+
+💡 **Solutions:**
+1. **Copy manually**: Visit the job page and copy the full job description text
+2. **Try authentication**: Login to LinkedIn/Indeed first, then fetch
+3. **Use direct job URLs**: Avoid search/collections URLs when possible
+4. **Paste full content**: Include requirements, responsibilities, and qualifications
+
+📊 **Content Analysis:**"""
+            
+            if validation:
+                error_msg += f"""
+• Quality Score: {validation.get('score', 0):.1f}/30
+• Job Indicators Found: {validation.get('job_indicators', 0)}
+• Content Length: {validation.get('length', 0)} characters
+• Status: {validation.get('reason', 'Unknown')}"""
+            
+            error_msg += """
+
+🎯 **Next Steps:**
+1. Copy the complete job description from the job page
+2. Paste it in the manual text area below the URL field  
+3. Try tailoring again with the full content
+            """
+            
+            return error_msg
+        
         return tailored_resume
         
     except Exception as e:

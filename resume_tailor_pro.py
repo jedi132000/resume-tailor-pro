@@ -338,12 +338,27 @@ def main():
         # Option 2: Manual input
         st.markdown("**OR**")
         
-        # Show current job description if fetched
+        # Show current job description if fetched with quality analysis
         current_job_value = ""
         if job_description:
             st.info("📄 **Job description loaded from URL fetch above**")
-            with st.expander("👀 View Current Job Description"):
-                st.text_area("Current Job Description", job_description, height=100, disabled=True)
+            
+            # Quick quality check for preview
+            content = job_description.lower()
+            job_indicators = ["responsibilities", "requirements", "qualifications", "experience", "skills"]
+            indicator_count = sum(1 for indicator in job_indicators if indicator in content)
+            
+            quality_status = "Good" if indicator_count >= 3 else "Poor" if indicator_count <= 1 else "Fair"
+            quality_color = "🟢" if quality_status == "Good" else "🟡" if quality_status == "Fair" else "🔴"
+            
+            with st.expander(f"👀 View Current Job Description ({quality_color} {quality_status} Quality)"):
+                st.text_area("Current Job Description", job_description, height=150, disabled=True)
+                st.caption(f"Content Analysis: {len(job_description)} chars, {indicator_count} job indicators found")
+                
+                if quality_status == "Poor":
+                    st.warning("⚠️ **Low Quality Content Detected** - Consider copying the job description manually for better results")
+                elif quality_status == "Fair": 
+                    st.info("ℹ️ **Moderate Quality** - Content may be incomplete, manual copy recommended")
         
         manual_job_description = st.text_area(
             "Paste Job Description (will override fetched content)",
@@ -555,6 +570,13 @@ def main():
     - **URL formats**: Direct job links work best (e.g., `/jobs/view/12345`)
     - **Review output**: Always check and adjust the tailored resume
     - **Multiple versions**: Save different versions for different job types
+    
+    ### 🔧 **Troubleshooting:**
+    **"Without specific details" error?**
+    - Job URL may have fetched incomplete content
+    - Copy job description manually for best results
+    - Check content quality indicator above preview
+    - Login to job board first, then try fetching
     """)
     
     # Job Board Authentication Section
